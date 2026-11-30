@@ -277,6 +277,7 @@ function sortCeleLis(h){const i=h.lastIndexOf('<ul>');if(i<0)return h;const head
   const key=l=>{const m=l.match(/class="kd">([^<]*)</);return kdKey(m&&m[1])};
   return head+lis.map((l,j)=>[l,j]).sort((x,y)=>key(x[0])-key(y[0])||x[1]-y[1]).map(x=>x[0]).join('')}
 function nextFeastHtml(){
+  if((DATA['요약']||[]).some(r=>/^\d+월 잔치 예정/.test((r[0]||'').trim())))return '';
   const t=new Date(),b=new Date(t.getFullYear(),t.getMonth()+1,1),y=b.getFullYear(),m=b.getMonth(),out=feastList(y,m);
   if(!out.length||CELEM===m+1)return '';out.sort((a,b)=>kdKey(a.k)-kdKey(b.k)||a.d-b.d||(a.n<b.n?-1:1));
   return '<div class="cele nx"><div class="ct">📅 '+(m+1)+'월 잔치 예정자</div><ul>'+out.map(x=>'<li'+(x.cx||x.pp?' class="cxl"':'')+'><span class="em">'+(x.k==='100일'?'🎉':'🎂')+'</span><b>'+esc(x.n)+'</b><span class="kd">'+x.k+'</span><i>'+(x.cx?'<small class="cxn">'+cxTag(x.n,x.k,y+'.'+String(m+1).padStart(2,'0'))+'</small> ':x.pp?'<small class="cxn pn">연기됨</small> ':x.cr?'<small class="cxn pn">연기</small> ':'')+'단도박 시작일 '+esc(x.lg)+'</i></li>').join('')+'</ul></div>'}
