@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>수원매산 GA 출석시스템</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#16304F">
+<meta name="theme-color" content="#16304F"><meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="매산GA출석"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&family=Nanum+Myeongjo:wght@700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#EEF4FA;--surface:#fff;--ink:#17304D;--muted:#5A7592;--line:#D3E1EF;--navy:#16304F;--navy2:#24456F;--mt:#24456F;--chalk:#F2F8FF;--head:#E3EDF8;--gold:#2A64B8;--gold2:#6EA6EA;--feast:#D8352F;--feast-ink:#fff;--ok:#2E8B6A;--shadow:0 1px 2px rgba(22,48,79,.06),0 10px 26px -14px rgba(22,48,79,.30);--serif:'Noto Serif KR','Nanum Myeongjo',serif}
+:root{color-scheme:light dark;--bg:#EEF4FA;--surface:#fff;--ink:#17304D;--muted:#5A7592;--line:#D3E1EF;--navy:#16304F;--navy2:#24456F;--mt:#24456F;--chalk:#F2F8FF;--head:#E3EDF8;--gold:#2A64B8;--gold2:#6EA6EA;--feast:#D8352F;--feast-ink:#fff;--ok:#2E8B6A;--shadow:0 1px 2px rgba(22,48,79,.06),0 10px 26px -14px rgba(22,48,79,.30);--serif:'Noto Serif KR','Nanum Myeongjo',serif}
 @media(prefers-color-scheme:dark){:root{--bg:#0C1624;--surface:#13233A;--ink:#E6F0FA;--muted:#9DB5CC;--line:#223750;--navy:#2A5A94;--navy2:#3F7CC4;--mt:#5B9BE8;--head:#182B45;--gold:#7FB0FF;--gold2:#7FB0FF;--feast:#FF8A80;--feast-ink:#2B0B0B;--ok:#7ED6B0;--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 26px -14px rgba(0,0,0,.6)}}
 *{box-sizing:border-box}
 html,body{overflow-x:hidden}
@@ -73,7 +73,7 @@ nav button.on{background:var(--navy);color:#fff;font-weight:700}
 .hero .big,.hero .jt b{display:inline-block;vertical-align:middle;margin:0}.hero .dd,.hero .jt i{display:inline-block;vertical-align:middle;margin:0 0 0 8px}
 .hero .jt{margin:8px 0 0;padding-top:8px}.hero .jt.jf{margin:0 0 8px;padding:0 0 8px}.hero .jt b{margin:0 0 0 10px}
 .cele{margin:10px 0 4px;padding:10px 12px 4px;border-radius:16px;background:linear-gradient(180deg,#EAF3FC,#F7FBFF);border:1px solid #BFD6EC}
-.cele .ct{text-align:center;font:700 15px/1.4 var(--serif);color:#7A4E00;margin:0 0 2px}
+.cele .ct{text-align:center;font:700 15px/1.4 var(--serif);color:#1F4F8F;margin:0 0 2px}
 .cele ul{list-style:none;margin:0;padding:0}.cele li{display:flex;align-items:center;gap:8px;padding:4px 4px;border-top:1px dashed #BFD6EC}.cele li:first-child{border-top:0}
 .cele .em{font-size:17px}.cele li b{font-size:16px;color:#16304F}.cele .kd{padding:1px 9px;border-radius:999px;background:var(--gold2);color:#0B1F3A;font-weight:700;font-size:12px}.cele li i{margin-left:auto;font-style:normal;color:#5A7592;font-size:13px;white-space:nowrap}.cele li b,.cele .kd{white-space:nowrap;flex:none}.cele li{flex-wrap:wrap;row-gap:2px}
 .cele.cdone li b,.cele.cdone li .kd{text-decoration:line-through;opacity:.55}.cele.cdone li .em{opacity:.5}.cele .dn{display:inline-block;margin-left:4px;padding:1px 9px;border-radius:999px;background:var(--ok);color:#fff;font-size:12px;line-height:1.6;vertical-align:middle}
