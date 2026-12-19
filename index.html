@@ -374,8 +374,8 @@ function recentHtml(){
 }
 let VCT='';
 (function(){const n=x=>{const v=parseInt(String(x&&x.count||'').replace(/[^0-9]/g,''),10);return isNaN(v)?null:v};
-  const d=new Date(Date.now()+9*36e5).toISOString().slice(0,10),B='https://ykbae.goatcounter.com/counter/TOTAL.json';
-  Promise.all([fetch(B+'?start='+d+'&end='+d).then(r=>r.ok?r.json():null),fetch(B).then(r=>r.ok?r.json():null)]).then(([a,b])=>{const t=n(a),u=n(b);if(t==null||u==null)return;VCT='오늘 '+t.toLocaleString()+'명 · 누적 '+u.toLocaleString()+'명 방문';if(CUR==='요약')render()}).catch(()=>{})})();
+  const d=new Date(Date.now()+9*36e5).toISOString().slice(0,10),d2=new Date(Date.now()+33*36e5).toISOString().slice(0,10),B='https://ykbae.goatcounter.com/counter/TOTAL.json';
+  Promise.all([fetch(B+'?start='+d+'&end='+d2).then(r=>r.ok?r.json():null),fetch(B).then(r=>r.ok?r.json():null)]).then(([a,b])=>{const t=n(a),u=n(b);if(t==null||u==null)return;VCT='오늘 '+t.toLocaleString()+'명 · 누적 '+u.toLocaleString()+'명 방문';if(CUR==='요약')render()}).catch(()=>{})})();
 function render(){
   const rows=DATA[CUR]||[],q=$('#q').value.replace(/\s+/g,'');
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===CUR));
