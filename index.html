@@ -338,7 +338,7 @@ function libHtml(){
   const rd='<button class="song" data-rd="1"><span class="ic">📖</span><span class="tx"><b>오늘 하루를 위하여</b><small>날짜나 낱말로 찾아요</small></span><i>›</i></button>';
   const L=DOCS.map((x,k)=>'<button class="song" data-doc="'+k+'"><span class="ic">'+x.i+'</span><span class="tx"><b>'+esc(x.t)+'</b><small>'+esc(x.s)+'</small></span><i>›</i></button>');
   L.splice(3,0,rd);
-  L.splice(4,0,'<button class="song" data-loc="1"><span class="ic">📍</span><span class="tx"><b>전국 모임장소</b><small>요일·지역별로 찾아요</small></span><i>›</i></button>');
+  L.splice(0,0,'<button class="song" data-loc="1"><span class="ic">📍</span><span class="tx"><b>전국 모임장소</b><small>요일·지역별로 찾아요</small></span><i>›</i></button>');
   return '<a class="hl" href="http://www.dandobak.or.kr/mobile/" target="_blank" rel="noopener noreferrer">🌐 한국단도박모임 홈페이지 바로가기 ›</a><section class="panel lib"><div class="libb"><span>📚</span><div><b>자료실</b><small>함께 보는 자료를 모아 두었어요</small></div></div>'+L.join('')+'</section>'}
 const SOGAM={}; // 소감문: 이름 -> [{t:'제목',s:'설명',pages:['docs/sogam/이름/p01.webp']}]
 let SGO=null;
