@@ -317,10 +317,28 @@ const DOCS=[
   {i:'📋',t:'회합 진행 순서',s:'큰 글씨 8쪽',pages:Array.from({length:8},(_,k)=>'docs/meeting-large/p'+(k+1)+'.webp')},
   {i:'🎉',t:'축하 잔치 진행 순서',s:'100일·1년·주년 잔치',pages:['docs/feast-order.webp']},
   {i:'🎵',t:'축하 잔치 노래 악보',s:'큰 악보 2쪽',pages:['docs/chuka-v2-p1.webp','docs/chuka-v2-p2.webp']}];
+let LOCV=0,LOCD='전체',LOCR='전체';const LOCX={rows:[],asof:'',phone:''};
+fetch('docs/meeting-places.json?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j){LOCX.rows=j.rows||[];LOCX.asof=j.asof||'';LOCX.phone=j.phone||'';if(LOCV&&CUR==='자료실')render()}}).catch(()=>{});
+function locHtml(){
+  const q=(($('#q')||{}).value||'').replace(/\s+/g,''),DY=['전체','월','화','수','목','금','토','일'],RG=['전체',...[...new Set(LOCX.rows.map(r=>r[2]))]];
+  const chip=(k,v,on)=>'<button type="button" class="locd" data-k="'+k+'" data-v="'+esc(v)+'" style="flex:none;min-width:44px;height:40px;padding:0 12px;margin:0 6px 6px 0;border:1px solid var(--line);border-radius:12px;background:'+(on?'var(--gold,#A24A0A)':'transparent')+';color:'+(on?'#fff':'var(--ink)')+';font:inherit;font-size:15px;font-weight:700;cursor:pointer">'+esc(v)+(k==='d'&&v!=='전체'?'요일':'')+'</button>';
+  const L=LOCX.rows.filter(r=>(LOCD==='전체'||r[0]===LOCD)&&(LOCR==='전체'||r[2]===LOCR)&&(!q||r.join('').replace(/\s+/g,'').includes(q)));
+  const cards=L.map(r=>{const stop=r[6]==='잠정 중단',vid=r[6].indexOf('화상')===0,ad=r[6].split(',')[0];
+    return '<div style="padding:12px 14px;margin:0 0 10px;border:1px solid var(--line);border-radius:14px;background:var(--card,#fff)"><div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:4px"><b style="font-size:18px">'+esc(r[3])+'</b><span style="font-size:12.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:#EAF3FC;color:#245">'+esc(r[2])+'</span><span style="font-size:12.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:'+(r[8]?'#E6F4EA':'#F1F1F1')+';color:'+(r[8]?'#1B6B3A':'#555')+'">'+(r[8]?'공개모임':'비공개')+'</span></div>'
+      +'<div style="font-size:16px;font-weight:700;margin-bottom:3px">'+esc(r[0])+'요일 '+(stop?'':esc(r[5]))+(stop?'<span style="color:#B3261E"> · 잠정 중단</span>':'')+'</div>'
+      +(stop?'':'<div style="font-size:15px;line-height:1.5;word-break:keep-all">'+esc(r[6])+'</div>')+(r[7]&&!stop?'<div style="font-size:13.5px;opacity:.8;margin-top:2px;word-break:keep-all">'+esc(r[7])+'</div>':'')
+      +'<div style="font-size:12px;opacity:.6;margin-top:4px">설립 '+esc(r[4])+'</div>'
+      +(stop||vid?'':'<a href="https://map.naver.com/p/search/'+encodeURIComponent(ad)+'" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:8px;padding:7px 14px;border:1px solid var(--line);border-radius:10px;font-size:14px;font-weight:700;text-decoration:none;color:var(--ink)">🗺️ 지도로 보기 ›</a>')+'</div>'}).join('');
+  return '<section class="panel lib"><div class="libb" style="gap:10px"><button type="button" class="locx" style="flex:none;height:36px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit;font:inherit;font-size:14px;font-weight:700;cursor:pointer">‹ 자료실</button><div><b>📍 전국 모임장소</b><small>'+esc(LOCX.asof)+' · 총 '+LOCX.rows.length+'곳</small></div></div>'
+    +'<p style="margin:0 0 10px;padding:10px 12px;font-size:12.5px;font-weight:600;line-height:1.5;word-break:keep-all;background:#FFF6E5;border:1px solid #F0D9A8;border-radius:12px">📞 모임 장소와 시간은 바뀔 수 있어요. 가시기 전에 사무국 '+esc(LOCX.phone)+'로 확인해 주세요. 위쪽 검색창에서 모임명·주소로 찾을 수도 있어요.</p>'
+    +'<div style="margin:0 0 4px">'+DY.map(v=>chip('d',v,LOCD===v)).join('')+'</div><div style="margin:0 0 10px"><select class="locr" style="height:40px;padding:0 10px;border:1px solid var(--line);border-radius:12px;background:transparent;color:inherit;font:inherit;font-size:15px;font-weight:700">'+RG.map(v=>'<option value="'+esc(v)+'"'+(LOCR===v?' selected':'')+'>'+(v==='전체'?'지역 전체':esc(v))+'</option>').join('')+'</select><span style="margin-left:10px;font-size:14px;opacity:.75">'+L.length+'곳</span></div>'
+    +(LOCX.rows.length?(cards||'<p class="msg">찾는 모임이 없어요.</p>'):'<p class="msg">불러오는 중이에요.</p>')+'</section>'}
 function libHtml(){
+  if(LOCV)return locHtml();
   const rd='<button class="song" data-rd="1"><span class="ic">📖</span><span class="tx"><b>오늘 하루를 위하여</b><small>날짜나 낱말로 찾아요</small></span><i>›</i></button>';
   const L=DOCS.map((x,k)=>'<button class="song" data-doc="'+k+'"><span class="ic">'+x.i+'</span><span class="tx"><b>'+esc(x.t)+'</b><small>'+esc(x.s)+'</small></span><i>›</i></button>');
   L.splice(3,0,rd);
+  L.splice(4,0,'<button class="song" data-loc="1"><span class="ic">📍</span><span class="tx"><b>전국 모임장소</b><small>요일·지역별로 찾아요</small></span><i>›</i></button>');
   return '<a class="hl" href="http://www.dandobak.or.kr/mobile/" target="_blank" rel="noopener noreferrer">🌐 한국단도박모임 홈페이지 바로가기 ›</a><section class="panel lib"><div class="libb"><span>📚</span><div><b>자료실</b><small>함께 보는 자료를 모아 두었어요</small></div></div>'+L.join('')+'</section>'}
 const SOGAM={}; // 소감문: 이름 -> [{t:'제목',s:'설명',pages:['docs/sogam/이름/p01.webp']}]
 let SGO=null;
@@ -465,7 +483,7 @@ $('#view').addEventListener('click',e=>{const b=e.target.closest('button.fxb');i
 $('#view').addEventListener('click',e=>{const td=e.target.closest('td.fn');if(!td)return;const tr=td.parentElement,nx=tr.nextElementSibling;if(nx&&nx.classList.contains('lg')){nx.remove();return}
   const nm=td.textContent.trim(),r=(DATA['주모임 명단']||[]).slice(3).find(x=>x[0].trim()===nm);
   const n=document.createElement('tr');n.className='lg';n.innerHTML='<td colspan="'+tr.children.length+'">'+esc(nm)+' · 단도박 시작일 <b>'+esc(r&&r[2].trim()?r[2].trim():'기록 없음')+'</b>'+(r&&r[1]?' · 최초참석 '+esc(r[1].trim()):'')+(r&&r[3]&&r[3].trim()?' · 마지막 참석 <b>'+esc(r[3].trim())+'</b>':'')+'</td>';tr.after(n)});
-$('#view').addEventListener('click',e=>{const b=e.target.closest('button.song');if(b){if(b.dataset.rd)openRd();else if(b.dataset.sgf){SGF=b.dataset.sgf;SGO=null;render()}else if(b.dataset.sgn!==undefined){const n=b.dataset.sgn,d=SOGAM[n]||[];if(!d.length){SGO=null;sgToast('아직 올라온 소감문이 없어요')}else{SGO=SGO===n?null:n;render()}}else if(b.dataset.sgd!==undefined){const i=b.dataset.sgd.lastIndexOf('|'),n=b.dataset.sgd.slice(0,i),k=+b.dataset.sgd.slice(i+1);openDoc(k,0,SOGAM[n])}else openDoc(+b.dataset.doc)}const qb=e.target.closest('button.qtb');if(qb)openRd();const c=e.target.closest('button[data-cm]');if(c){CM=c.dataset.cm==='0'?0:CM+ +c.dataset.cm;$('#calx').innerHTML=calInner()}});
+$('#view').addEventListener('click',e=>{const b=e.target.closest('button.song');if(b){if(b.dataset.rd)openRd();else if(b.dataset.sgf){SGF=b.dataset.sgf;SGO=null;render()}else if(b.dataset.sgn!==undefined){const n=b.dataset.sgn,d=SOGAM[n]||[];if(!d.length){SGO=null;sgToast('아직 올라온 소감문이 없어요')}else{SGO=SGO===n?null:n;render()}}else if(b.dataset.sgd!==undefined){const i=b.dataset.sgd.lastIndexOf('|'),n=b.dataset.sgd.slice(0,i),k=+b.dataset.sgd.slice(i+1);openDoc(k,0,SOGAM[n])}else if(b.dataset.loc!==undefined){LOCV=1;LOCD='전체';LOCR='전체';render();window.scrollTo(0,0)}else openDoc(+b.dataset.doc)}const qb=e.target.closest('button.qtb');if(qb)openRd();const c=e.target.closest('button[data-cm]');if(c){CM=c.dataset.cm==='0'?0:CM+ +c.dataset.cm;$('#calx').innerHTML=calInner()}});
 document.addEventListener('click',e=>{const v=$('#sv');if(!v||!SV.d)return;const t=e.target.closest('#sv button');if(!t)return;
   const n=SV.d.pages.length;
   if(t.dataset.z){const k=t.dataset.z;if(k==='x'){v.style.display='none';document.body.style.overflow='';return}
@@ -551,6 +569,8 @@ $('#q').addEventListener('input',render);
 $('#view').addEventListener('click',e=>{const b=e.target.closest('button.nmb');if(!b)return;const p=b.closest('p'),nx=p.nextElementSibling,n=b.dataset.n;
   if(nx&&nx.classList.contains('nmd')){const same=nx.dataset.n===n;nx.remove();if(same)return}
   const d=document.createElement('p');d.className='n nmd';d.dataset.n=n;d.innerHTML=nameInfo(n);p.after(d)});
+$('#view').addEventListener('click',e=>{const x=e.target.closest('button.locx');if(x){LOCV=0;render();return}const c=e.target.closest('button.locd');if(c){if(c.dataset.k==='d')LOCD=c.dataset.v;render()}});
+$('#view').addEventListener('change',e=>{const r=e.target.closest('select.locr');if(r){LOCR=r.value;render()}});
 $('#yr').addEventListener('click',e=>{const b=e.target.closest('button');if(b){if(CUR==='연도별')YV=b.dataset.y;else if(CUR==='주모임 명단')RSEC=b.dataset.y;else YEAR=b.dataset.y;render()}});
 $('#rf').addEventListener('click',loadAll);
 loadAll();
