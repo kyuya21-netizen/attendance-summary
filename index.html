@@ -326,7 +326,7 @@ const DOCS=[
   {i:'🎉',t:'축하 잔치 진행 순서',s:'100일·1년·주년 잔치',pages:['docs/feast-order.webp']},
   {i:'🎵',t:'축하 잔치 노래 악보',s:'큰 악보 2쪽',pages:['docs/chuka-v2-p1.webp','docs/chuka-v2-p2.webp']}];
 let LOCV=0,LOCD='전체',LOCR='전체';const LOCX={rows:[],asof:'',phone:''};
-fetch('docs/meeting-places.json?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j){LOCX.rows=j.rows||[];LOCX.asof=j.asof||'';LOCX.phone=j.phone||'';if(LOCV&&CUR==='자료실')render()}}).catch(()=>{});
+fetch('docs/meeting-places.json?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j){const kd=new Date(Date.now()+324e5).toISOString().slice(0,10);LOCX.rows=(j.rows||[]).map(r=>{const c=r[9];if(c&&kd>=c.from){r=r.slice();Object.keys(c.set).forEach(k=>{r[k]=c.set[k]})}return r});LOCX.asof=j.asof||'';LOCX.phone=j.phone||'';if(LOCV&&CUR==='자료실')render()}}).catch(()=>{});
 function locHtml(){
   const q=(($('#q')||{}).value||'').replace(/\s+/g,''),DY=['전체','월','화','수','목','금','토','일'],RG=['전체',...[...new Set(LOCX.rows.map(r=>r[2]))]];
   const chip=(k,v,on)=>'<button type="button" class="locd" data-k="'+k+'" data-v="'+esc(v)+'" style="flex:none;min-width:44px;height:40px;padding:0 12px;margin:0 6px 6px 0;border:1px solid var(--line);border-radius:12px;background:'+(on?'var(--gold,#A24A0A)':'transparent')+';color:'+(on?'#fff':'var(--ink)')+';font:inherit;font-size:15px;font-weight:700;cursor:pointer">'+esc(v)+(k==='d'&&v!=='전체'?'요일':'')+'</button>';
