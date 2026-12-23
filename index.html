@@ -362,10 +362,10 @@ function sogamHtml(){
   return '<section class="panel lib">'+head+L.join('')+'</section>'}
 function sgToast(t){let e=$('#sgt');if(!e){e=document.createElement('div');e.id='sgt';e.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:rgba(15,30,50,.92);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:50;transition:opacity .3s';document.body.appendChild(e)}e.textContent=t;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>e.style.opacity=0,1800)}
 /* ---- 읽어 주기(폰 음성) ---- */
-const TT={on:0,id:0,q:[],k:0,box:null,el:null,u:null,S:[.7,.8,.9,1,1.2,1.5,2],r:.9,ok:'speechSynthesis' in window&&'SpeechSynthesisUtterance' in window};
+const TT={on:0,id:0,q:[],k:0,box:null,el:null,u:null,S:[.7,.8,.9,1,1.2,1.5,2],r:.9,kt:/KAKAOTALK/i.test(navigator.userAgent),ok:!/KAKAOTALK/i.test(navigator.userAgent)&&'speechSynthesis' in window&&'SpeechSynthesisUtterance' in window};
 try{const r=+localStorage.getItem('ttr');if(TT.S.includes(r))TT.r=r}catch(e){}
-function ttBar(){return TT.ok?'<div class="ttb"><button class="ttp" data-tt="p">🔊 읽어 주기</button><button class="tts" data-tt="-" aria-label="느리게">−</button><span class="ttv" aria-live="polite"><small>속도</small><span></span></span><button class="tts" data-tt="+" aria-label="빠르게">+</button></div>':''}
-function ttUi(){document.querySelectorAll('.ttb').forEach(b=>{b.querySelector('.ttp').textContent=TT.on?'⏸ 멈춤':(TT.k>0&&TT.q.length?'▶ 이어 듣기':'🔊 읽어 주기');b.querySelector('.ttv span').textContent=TT.r+'배';b.querySelector('[data-tt="-"]').disabled=TT.r===TT.S[0];b.querySelector('[data-tt="+"]').disabled=TT.r===TT.S[TT.S.length-1]})}
+function ttBar(){return TT.kt?'<div class="ttb"><button class="ttp" data-tk="1">🔊 인터넷 창에서 듣기 ›</button></div>':TT.ok?'<div class="ttb"><button class="ttp" data-tt="p">🔊 읽어 주기</button><button class="tts" data-tt="-" aria-label="느리게">−</button><span class="ttv" aria-live="polite"><small>속도</small><span></span></span><button class="tts" data-tt="+" aria-label="빠르게">+</button></div>':''}
+function ttUi(){if(!TT.ok)return;document.querySelectorAll('.ttb').forEach(b=>{b.querySelector('.ttp').textContent=TT.on?'⏸ 멈춤':(TT.k>0&&TT.q.length?'▶ 이어 듣기':'🔊 읽어 주기');b.querySelector('.ttv span').textContent=TT.r+'배';b.querySelector('[data-tt="-"]').disabled=TT.r===TT.S[0];b.querySelector('[data-tt="+"]').disabled=TT.r===TT.S[TT.S.length-1]})}
 function ttMark(el){if(TT.el===el)return;if(TT.el)TT.el.classList.remove('ttn');TT.el=el;if(el){el.classList.add('ttn');el.scrollIntoView({block:'center',behavior:'smooth'})}}
 function ttHalt(){TT.id++;TT.on=0;if(TT.ok)speechSynthesis.cancel()}
 function ttReset(){ttHalt();ttMark(null);TT.q=[];TT.k=0;ttUi()}
@@ -383,6 +383,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-tt]');if(!
   if(a==='p'){if(TT.on){ttHalt();ttUi();return}const box=b.closest('#sv,#rd');if(TT.box!==box||!TT.q.length)ttLoad(box);if(TT.q.length)ttPlay();return}
   const i=TT.S.indexOf(TT.r)+(a==='+'?1:-1);if(i<0||i>=TT.S.length)return;TT.r=TT.S[i];try{localStorage.setItem('ttr',TT.r)}catch(_){}if(TT.on)ttPlay();else ttUi()});
 window.addEventListener('pagehide',()=>{if(TT.on)ttHalt()});
+// 카톡 안에서는 음성이 안 되므로 같은 글을 바깥 브라우저로 연다
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tk]');if(!b)return;let q='';
+  if(b.closest('#rd')){if(!RD.data)return;const x=RD.data[RD.i];q='rd='+x.m+'-'+x.d}else if(SV.sg)q='sg='+encodeURIComponent(SV.sg);
+  location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.origin+location.pathname+'?'+q)});
+const TTP=new URLSearchParams(location.search),TTW={rd:TTP.get('rd'),sg:TTP.get('sg')};
+if(TTW.rd||TTW.sg)try{history.replaceState(null,'',location.pathname)}catch(e){}
+function ttSg(){if(!TTW.sg)return;const i=TTW.sg.lastIndexOf('|'),n=TTW.sg.slice(0,i),k=+TTW.sg.slice(i+1);if(Array.isArray(SOGAM[n])&&SOGAM[n][k]){TTW.sg='';openDoc(k,0,SOGAM[n])}}
 let SV={d:null,p:0,w:100};
 function svShow(){
   const v=$('#sv'),d=SV.d,n=d.pages.length,img=v.querySelector('img');
@@ -396,7 +403,7 @@ function openDoc(k,p,list){
   if(d.text){
     v.innerHTML='<div class="svb"><b>'+esc(d.t)+'</b><span><button data-z="-">작게</button><button data-z="+">크게</button><button data-z="x">닫기</button></span></div>'+ttBar()
       +'<div class="svs"><div class="svx" style="font-size:19px">'+(d.s?'<small>'+esc(d.s)+'</small>':'')+d.text.split(/\n+/).filter(Boolean).map(t=>'<p>'+esc(t)+'</p>').join('')+'</div></div>';
-    SV={d:{t:d.t,pages:[]},p:0,w:100,fs:19,tx:1};ttReset();v.style.display='flex';document.body.style.overflow='hidden';return}
+    SV={d:{t:d.t,pages:[]},p:0,w:100,fs:19,tx:1,sg:Object.keys(SOGAM).filter(n=>SOGAM[n]===list).map(n=>n+'|'+k)[0]||''};ttReset();v.style.display='flex';document.body.style.overflow='hidden';return}
   const multi=d.pages.length>1;
   v.innerHTML='<div class="svb"><b>'+esc(d.t)+'</b><span>'+(d.toc?'<button data-a="toc">목차</button>':'')+'<button data-z="-">작게</button><button data-z="+">크게</button><button data-z="x">닫기</button></span></div>'
     +'<div class="svs"><img alt=""></div>'
@@ -496,7 +503,7 @@ async function loadAll(){
 const NL={'주모임 명단':'명단','비상연락망':'연락망'};
 $('#nav').innerHTML=TABS.map(t=>'<button data-t="'+t+'">'+(NL[t]||t)+'</button>').join('');
 fetch('docs/meeting-notes.json?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(j=>{for(const k in j)MNOTE[k]=j[k];if(CUR==='회합별')render()}).catch(()=>{});
-fetch('docs/sogam.json?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(j=>{for(const k in j)SOGAM[k]=j[k];if(CUR==='소감문')render()}).catch(()=>{});
+fetch('docs/sogam.json?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():{}).then(j=>{for(const k in j)SOGAM[k]=j[k];if(CUR==='소감문')render();ttSg()}).catch(()=>{});
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){CUR=b.dataset.t;render();scrollTo(0,0)}});
 $('#view').addEventListener('click',e=>{const g=e.target.closest('[data-gotab]');if(g){CUR=g.dataset.gotab;if(g.dataset.goyv)YV=g.dataset.goyv;render();scrollTo(0,0)}});
 $('#view').addEventListener('click',e=>{const b=e.target.closest('button.fxb');if(!b)return;const tr=b.closest('tr'),nx=tr.nextElementSibling;if(nx&&nx.classList.contains('lg')){nx.remove();return}
@@ -532,7 +539,7 @@ function openRd(){
   v.style.display='flex';document.body.style.overflow='hidden';
   v.innerHTML='<div class="svb"><b>오늘 하루를 위하여</b><span><button data-r="z-">작게</button><button data-r="z+">크게</button><button data-r="x">닫기</button></span></div>'+ttBar()+'<div class="rds"><div class="in"><p class="msg">불러오는 중…</p></div></div>';
   v.style.setProperty('--rz',RD.z);
-  const go=()=>{RD.q='';RD.i=rdToday();rdRender(true)};
+  const go=()=>{RD.q='';RD.i=rdToday();if(TTW.rd){const k=RD.data.findIndex(x=>x.m+'-'+x.d===TTW.rd);if(k>=0)RD.i=k;TTW.rd=''}rdRender(true)};
   if(RD.data){go();return}
   fetch('daily.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{RD.data=j;RD.fx=j.map(x=>rdFlat(x).replace(/\s+/g,''));go()}).catch(()=>{v.querySelector('.in').innerHTML='<p class="msg">글을 불러오지 못했어요.<br>인터넷 연결을 확인하고 다시 열어 주세요.</p>'});
 }
@@ -568,6 +575,7 @@ function rdRender(top){
   if(!searching){const f=document.createElement('div');f.className='svf';f.innerHTML='<button data-r="prev">‹ 어제</button><span class="svn">'+x.m+'월 '+x.d+'일</span><button data-r="next">내일 ›</button>';v.appendChild(f)}
   if(top)v.querySelector('.rds').scrollTo(0,0);
 }
+if(TTW.rd)setTimeout(openRd,0);
 function rdMove(n){const L=RD.data.length;RD.i=(RD.i+n+L)%L;RD.q='';rdRender(true)}
 document.addEventListener('click',e=>{const v=rdBox();if(!v||!v.contains(e.target))return;
   const r=e.target.closest('[data-r]'),ri=e.target.closest('[data-ri]');
