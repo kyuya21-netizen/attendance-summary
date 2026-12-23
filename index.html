@@ -116,6 +116,8 @@ td.pc{position:relative;font-weight:700}
 .qtb{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:50px;margin:12px 0 0;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font:700 16px 'Noto Sans KR',sans-serif;text-align:left;cursor:pointer}.qtb i{font-style:normal;color:var(--gold);white-space:nowrap}.qtb span{line-height:1.35}.qtb em{font-style:normal;font-weight:700;font-size:18px;color:var(--muted)}.qtb span{font-size:20px}
 #rd{display:none;position:fixed;inset:0;z-index:100;flex-direction:column;background:var(--bg);--rz:1}
 #rd .svb{flex:none}
+.ttb{flex:none;display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--surface);border-bottom:1px solid var(--line)}.ttb button{height:46px;border:1px solid var(--line);border-radius:14px;background:transparent;color:var(--ink);font:700 15px 'Noto Sans KR',sans-serif;cursor:pointer;white-space:nowrap}.ttb .ttp{flex:1;min-width:0;background:var(--navy);color:#fff;font-size:17px}.ttb .tts{width:46px;font-size:22px}.ttb .tts:disabled{opacity:.3}.ttb .ttv{min-width:52px;text-align:center;font:700 15px/1.2 'Noto Sans KR',sans-serif;color:var(--ink)}.ttb .ttv small{display:block;font-size:11.5px;font-weight:500;color:var(--muted)}
+.ttn{background:rgba(255,196,60,.28);box-shadow:0 0 0 6px rgba(255,196,60,.28);border-radius:4px}
 .rds{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:14px 16px 28px;font-size:calc(19px*var(--rz));line-height:1.85}
 .rds .in{max-width:680px;margin:0 auto}
 .rdsr{display:block;width:100%;height:50px;border:1px solid var(--line);border-radius:14px;padding:0 14px;background:var(--surface);color:var(--ink);font:inherit;font-size:17px;box-shadow:var(--shadow)}
@@ -359,6 +361,28 @@ function sogamHtml(){
     return h});
   return '<section class="panel lib">'+head+L.join('')+'</section>'}
 function sgToast(t){let e=$('#sgt');if(!e){e=document.createElement('div');e.id='sgt';e.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:rgba(15,30,50,.92);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:50;transition:opacity .3s';document.body.appendChild(e)}e.textContent=t;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>e.style.opacity=0,1800)}
+/* ---- 읽어 주기(폰 음성) ---- */
+const TT={on:0,id:0,q:[],k:0,box:null,el:null,u:null,S:[.7,.8,.9,1,1.2,1.5,2],r:.9,ok:'speechSynthesis' in window&&'SpeechSynthesisUtterance' in window};
+try{const r=+localStorage.getItem('ttr');if(TT.S.includes(r))TT.r=r}catch(e){}
+function ttBar(){return TT.ok?'<div class="ttb"><button class="ttp" data-tt="p">🔊 읽어 주기</button><button class="tts" data-tt="-" aria-label="느리게">−</button><span class="ttv" aria-live="polite"><small>속도</small><span></span></span><button class="tts" data-tt="+" aria-label="빠르게">+</button></div>':''}
+function ttUi(){document.querySelectorAll('.ttb').forEach(b=>{b.querySelector('.ttp').textContent=TT.on?'⏸ 멈춤':(TT.k>0&&TT.q.length?'▶ 이어 듣기':'🔊 읽어 주기');b.querySelector('.ttv span').textContent=TT.r+'배';b.querySelector('[data-tt="-"]').disabled=TT.r===TT.S[0];b.querySelector('[data-tt="+"]').disabled=TT.r===TT.S[TT.S.length-1]})}
+function ttMark(el){if(TT.el===el)return;if(TT.el)TT.el.classList.remove('ttn');TT.el=el;if(el){el.classList.add('ttn');el.scrollIntoView({block:'center',behavior:'smooth'})}}
+function ttHalt(){TT.id++;TT.on=0;if(TT.ok)speechSynthesis.cancel()}
+function ttReset(){ttHalt();ttMark(null);TT.q=[];TT.k=0;ttUi()}
+function ttSplit(t){const o=[];(t.replace(/\s+/g,' ').trim().match(/[^.!?。…]+[.!?。…]*["”’)]*|[.!?。…]+/g)||[]).forEach(x=>{x=x.trim();while(x.length>120){let c=x.lastIndexOf(' ',120);if(c<40)c=120;o.push(x.slice(0,c));x=x.slice(c).trim()}if(/[0-9A-Za-z가-힣]/.test(x))o.push(x)});return o}
+function ttLoad(box){TT.box=box;TT.q=[];TT.k=0;box.querySelectorAll('.svx p,.rdd,.in h2,.in p:not(.msg),.rdq2,.rdk').forEach(el=>{const t=el.classList.contains('rdd')?el.firstChild.textContent:el.classList.contains('rdk')?[...el.children].map(c=>c.textContent).join('. '):el.textContent;ttSplit(t).forEach(x=>TT.q.push({x,el}))})}
+function ttSay(){const id=++TT.id;if(TT.k>=TT.q.length){ttReset();return}
+  const it=TT.q[TT.k],u=TT.u=new SpeechSynthesisUtterance(it.x);u.lang='ko-KR';u.rate=TT.r;
+  const vo=speechSynthesis.getVoices().find(v=>/^ko/i.test(v.lang));if(vo)u.voice=vo;
+  let st=0;u.onstart=()=>{st=1};u.onend=()=>{if(id===TT.id){TT.k++;ttSay()}};
+  u.onerror=()=>{if(id===TT.id){ttHalt();ttUi();sgToast('소리가 나지 않아요. 크롬이나 삼성 인터넷으로 열어 주세요')}};
+  ttMark(it.el);speechSynthesis.speak(u);
+  setTimeout(()=>{if(id===TT.id&&!st&&!speechSynthesis.speaking){ttHalt();ttUi();sgToast('소리가 나지 않아요. 크롬이나 삼성 인터넷으로 열어 주세요')}},5000)}
+function ttPlay(){speechSynthesis.cancel();TT.on=1;ttSay();ttUi()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tt]');if(!b)return;const a=b.dataset.tt;
+  if(a==='p'){if(TT.on){ttHalt();ttUi();return}const box=b.closest('#sv,#rd');if(TT.box!==box||!TT.q.length)ttLoad(box);if(TT.q.length)ttPlay();return}
+  const i=TT.S.indexOf(TT.r)+(a==='+'?1:-1);if(i<0||i>=TT.S.length)return;TT.r=TT.S[i];try{localStorage.setItem('ttr',TT.r)}catch(_){}if(TT.on)ttPlay();else ttUi()});
+window.addEventListener('pagehide',()=>{if(TT.on)ttHalt()});
 let SV={d:null,p:0,w:100};
 function svShow(){
   const v=$('#sv'),d=SV.d,n=d.pages.length,img=v.querySelector('img');
@@ -370,9 +394,9 @@ function svShow(){
 function openDoc(k,p,list){
   const d=(list||DOCS)[k];let v=$('#sv');if(!v){v=document.createElement('div');v.id='sv';document.body.appendChild(v)}
   if(d.text){
-    v.innerHTML='<div class="svb"><b>'+esc(d.t)+'</b><span><button data-z="-">작게</button><button data-z="+">크게</button><button data-z="x">닫기</button></span></div>'
+    v.innerHTML='<div class="svb"><b>'+esc(d.t)+'</b><span><button data-z="-">작게</button><button data-z="+">크게</button><button data-z="x">닫기</button></span></div>'+ttBar()
       +'<div class="svs"><div class="svx" style="font-size:19px">'+(d.s?'<small>'+esc(d.s)+'</small>':'')+d.text.split(/\n+/).filter(Boolean).map(t=>'<p>'+esc(t)+'</p>').join('')+'</div></div>';
-    SV={d:{t:d.t,pages:[]},p:0,w:100,fs:19,tx:1};v.style.display='flex';document.body.style.overflow='hidden';return}
+    SV={d:{t:d.t,pages:[]},p:0,w:100,fs:19,tx:1};ttReset();v.style.display='flex';document.body.style.overflow='hidden';return}
   const multi=d.pages.length>1;
   v.innerHTML='<div class="svb"><b>'+esc(d.t)+'</b><span>'+(d.toc?'<button data-a="toc">목차</button>':'')+'<button data-z="-">작게</button><button data-z="+">크게</button><button data-z="x">닫기</button></span></div>'
     +'<div class="svs"><img alt=""></div>'
@@ -485,7 +509,7 @@ $('#view').addEventListener('click',e=>{const td=e.target.closest('td.fn');if(!t
 $('#view').addEventListener('click',e=>{const b=e.target.closest('button.song');if(b){if(b.dataset.rd)openRd();else if(b.dataset.sgf){SGF=b.dataset.sgf;SGO=null;render()}else if(b.dataset.sgn!==undefined){const n=b.dataset.sgn,d=SOGAM[n]||[];if(!d.length){SGO=null;sgToast('아직 올라온 소감문이 없어요')}else{SGO=SGO===n?null:n;render()}}else if(b.dataset.sgd!==undefined){const i=b.dataset.sgd.lastIndexOf('|'),n=b.dataset.sgd.slice(0,i),k=+b.dataset.sgd.slice(i+1);openDoc(k,0,SOGAM[n])}else if(b.dataset.loc!==undefined){LOCV=1;LOCD='전체';LOCR='전체';render();window.scrollTo(0,0)}else openDoc(+b.dataset.doc)}const qb=e.target.closest('button.qtb');if(qb)openRd();const c=e.target.closest('button[data-cm]');if(c){CM=c.dataset.cm==='0'?0:CM+ +c.dataset.cm;$('#calx').innerHTML=calInner()}});
 document.addEventListener('click',e=>{const v=$('#sv');if(!v||!SV.d)return;const t=e.target.closest('#sv button');if(!t)return;
   const n=SV.d.pages.length;
-  if(t.dataset.z){const k=t.dataset.z;if(k==='x'){v.style.display='none';document.body.style.overflow='';return}
+  if(t.dataset.z){const k=t.dataset.z;if(k==='x'){ttReset();v.style.display='none';document.body.style.overflow='';return}
     if(SV.tx){SV.fs=Math.max(15,Math.min(34,SV.fs+(k==='+'?3:-3)));v.querySelector('.svx').style.fontSize=SV.fs+'px';return}
     SV.w=k==='+'?Math.min(300,SV.w+50):Math.max(100,SV.w-50);v.querySelector('img').style.width=SV.w+'%';return}
   if(t.dataset.a==='prev'&&SV.p>0){SV.p--;svShow();return}
@@ -506,7 +530,7 @@ function rdBox(){return $('#rd')}
 function openRd(){
   let v=rdBox();if(!v){v=document.createElement('div');v.id='rd';document.body.appendChild(v)}
   v.style.display='flex';document.body.style.overflow='hidden';
-  v.innerHTML='<div class="svb"><b>오늘 하루를 위하여</b><span><button data-r="z-">작게</button><button data-r="z+">크게</button><button data-r="x">닫기</button></span></div><div class="rds"><div class="in"><p class="msg">불러오는 중…</p></div></div>';
+  v.innerHTML='<div class="svb"><b>오늘 하루를 위하여</b><span><button data-r="z-">작게</button><button data-r="z+">크게</button><button data-r="x">닫기</button></span></div>'+ttBar()+'<div class="rds"><div class="in"><p class="msg">불러오는 중…</p></div></div>';
   v.style.setProperty('--rz',RD.z);
   const go=()=>{RD.q='';RD.i=rdToday();rdRender(true)};
   if(RD.data){go();return}
@@ -538,7 +562,7 @@ function rdResHtml(){
 function rdRender(top){
   const v=rdBox();if(!v||!RD.data)return;
   const searching=RD.q.trim()!=='';
-  const x=RD.data[RD.i];
+  const x=RD.data[RD.i];ttReset();const tb=v.querySelector('.ttb');if(tb)tb.style.display=searching?'none':'';
   v.querySelector('.rds').innerHTML='<div class="in"><input id="rdq" class="rdsr" type="search" placeholder="낱말이나 날짜로 찾기 (예: 감사, 11월 5일)" value="'+esc(RD.q)+'" autocomplete="off">'+(searching?rdResHtml():rdDayHtml())+'</div>';
   const old=v.querySelector('.svf');if(old)old.remove();
   if(!searching){const f=document.createElement('div');f.className='svf';f.innerHTML='<button data-r="prev">‹ 어제</button><span class="svn">'+x.m+'월 '+x.d+'일</span><button data-r="next">내일 ›</button>';v.appendChild(f)}
@@ -549,14 +573,14 @@ document.addEventListener('click',e=>{const v=rdBox();if(!v||!v.contains(e.targe
   const r=e.target.closest('[data-r]'),ri=e.target.closest('[data-ri]');
   if(ri){RD.i=+ri.dataset.ri;RD.q='';rdRender(true);return}
   if(!r)return;const a=r.dataset.r;
-  if(a==='x'){v.style.display='none';document.body.style.overflow='';return}
+  if(a==='x'){ttReset();v.style.display='none';document.body.style.overflow='';return}
   if(a==='z+'||a==='z-'){RD.z=Math.max(1,Math.min(1.6,+(RD.z+(a==='z+'?.15:-.15)).toFixed(2)));v.style.setProperty('--rz',RD.z);try{localStorage.setItem('rdz',RD.z)}catch(_){}return}
   if(!RD.data)return;
   if(a==='prev')rdMove(-1);else if(a==='next')rdMove(1);else if(a==='today'){RD.i=rdToday();RD.q='';rdRender(true)}});
 document.addEventListener('change',e=>{if(!RD.data)return;const t=e.target;
   if(t.id==='rdm'||t.id==='rdday'){let mo=+$('#rdm').value,d=+$('#rdday').value;d=Math.min(d,RDDIM[mo-1]);const k=RD.data.findIndex(x=>x.m===mo&&x.d===d);if(k>=0){RD.i=k;RD.q='';rdRender(true)}}});
 document.addEventListener('input',e=>{if(e.target.id!=='rdq'||!RD.data)return;
-  const was=RD.q.trim()!=='';RD.q=e.target.value;const now=RD.q.trim()!=='';
+  const was=RD.q.trim()!=='';RD.q=e.target.value;const now=RD.q.trim()!=='';if(was!==now){ttReset();const tb=rdBox().querySelector('.ttb');if(tb)tb.style.display=now?'none':''}
   const sc=rdBox().querySelector('.rds'),inn=sc.querySelector('.in'),box=inn.querySelector('.rdsr');
   while(box.nextSibling)box.nextSibling.remove();
   box.insertAdjacentHTML('afterend',now?rdResHtml():rdDayHtml());
