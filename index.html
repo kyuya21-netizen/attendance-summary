@@ -567,6 +567,8 @@ function bkClose(){const v=$('#hd');if(v&&v.classList.contains('on'))v.querySele
 function bkBye(){let v=$('#bye');if(!v){v=document.createElement('div');v.id='bye';v.setAttribute('role','alertdialog');v.setAttribute('aria-modal','true');v.setAttribute('aria-label','종료 확인');v.innerHTML='<div><b>종료하시겠습니까?</b><p>종료하려면 폰의 <u>뒤로가기</u>를<br>한 번 더 눌러 주세요.</p><button type="button">계속 보기</button></div>';document.body.appendChild(v);v.addEventListener('click',()=>{v.style.display='none'})}v.style.display='flex'}
 function bkSync(){if(BK.sk){setTimeout(bkSync,40);return}const d=bkDepth();if(d>BK.h)while(BK.h<d)history.pushState({d:BK.b+(++BK.h)},'');else if(d<BK.h){const n=d-BK.h;BK.h=d;BK.sk=1;setTimeout(()=>{BK.sk=0},400);history.go(n)}}
 document.addEventListener('click',()=>setTimeout(bkSync,0));
+// 화면을 넘기기만 해도(누르지 않아도) 뒤로가기 확인 창이 준비되게
+setTimeout(bkSync,300);document.addEventListener('touchend',()=>setTimeout(bkSync,350),{passive:true});
 window.addEventListener('popstate',e=>{if(BK.sk){BK.sk=0;return}const d=(e.state&&e.state.d)||0;if(d<BK.b)BK.b=d;BK.h=Math.min(BK.h,d-BK.b);for(let i=0;i<6&&bkDepth()>BK.h;i++)bkClose()});
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){CUR=b.dataset.t;render();scrollTo(0,0)}});
 $('#view').addEventListener('click',e=>{const g=e.target.closest('[data-gotab]');if(g){CUR=g.dataset.gotab;if(g.dataset.goyv)YV=g.dataset.goyv;render();scrollTo(0,0)}});
@@ -667,7 +669,11 @@ $('#view').addEventListener('click',e=>{const b=e.target.closest('button.nmb');i
 $('#view').addEventListener('click',e=>{const cb=e.target.closest('button.locc');if(cb){const t=cb.dataset.a,ok=()=>{cb.textContent='✅ 복사됐어요';setTimeout(()=>{cb.textContent='📋 주소 복사'},1500)},fb=()=>{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove();ok()};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb();return}const x=e.target.closest('button.locx');if(x){LOCV=0;render();return}const c=e.target.closest('button.locd');if(c){if(c.dataset.k==='d')LOCD=c.dataset.v;render()}});
 $('#view').addEventListener('change',e=>{const r=e.target.closest('select.locr');if(r){LOCR=r.value;render()}});
 $('#yr').addEventListener('click',e=>{const b=e.target.closest('button');if(b){if(CUR==='연도별')YV=b.dataset.y;else if(CUR==='주모임 명단')RSEC=b.dataset.y;else YEAR=b.dataset.y;render()}});
-$('#rf').addEventListener('click',loadAll);
+// 새 버전이 올라와 있으면 페이지 자체를 다시 연다(서버의 Last-Modified와 지금 열린 문서를 비교)
+async function verCheck(){try{const r=await fetch(location.pathname,{method:'HEAD',cache:'no-store'}),h=r.ok&&r.headers.get('last-modified');if(!h)return false;const n=Date.parse(h),o=Date.parse(document.lastModified);if(!(n>o+1500))return false;if(sessionStorage.getItem('vr')===h)return false;sessionStorage.setItem('vr',h);await fetch(location.pathname,{cache:'reload'});location.reload();return true}catch(e){return false}}
+$('#rf').addEventListener('click',()=>{verCheck().then(x=>{if(!x)loadAll()})});
+verCheck();
+let HIDT=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)HIDT=Date.now();else if(HIDT&&Date.now()-HIDT>6e4&&bkDepth()<=1)verCheck()});
 loadAll();
 
 (function(){var L=[1,1.15,1.3,1.5],i=0;try{i=Math.max(0,Math.min(3,+localStorage.getItem('zoomLv')||0))}catch(e){}
