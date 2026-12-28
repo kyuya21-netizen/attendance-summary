@@ -378,11 +378,25 @@ function sgToast(t){let e=$('#sgt');if(!e){e=document.createElement('div');e.id=
 /* ---- 읽어 주기(폰 음성) ---- */
 const TT={on:0,id:0,q:[],k:0,box:null,el:null,u:null,S:[.7,.8,.9,1,1.2,1.5,2],r:.9,kt:/KAKAOTALK/i.test(navigator.userAgent),ok:!/KAKAOTALK/i.test(navigator.userAgent)&&'speechSynthesis' in window&&'SpeechSynthesisUtterance' in window};
 try{const r=+localStorage.getItem('ttr');if(TT.S.includes(r))TT.r=r}catch(e){}
-function ttBar(){return TT.kt?'<div class="ttb"><button class="ttp" data-tk="1">🔊 인터넷 창에서 듣기 ›</button></div>':TT.ok?'<div class="ttb"><button class="ttp" data-tt="p">🔊 읽어 주기</button><button class="tts" data-tt="-" aria-label="느리게">−</button><span class="ttv" aria-live="polite"><small>속도</small><span></span></span><button class="tts" data-tt="+" aria-label="빠르게">+</button></div>':''}
-function ttUi(){if(!TT.ok)return;document.querySelectorAll('.ttb').forEach(b=>{b.querySelector('.ttp').textContent=TT.on?'⏸ 멈춤':(TT.k>0&&TT.q.length?'▶ 이어 듣기':'🔊 읽어 주기');b.querySelector('.ttv span').textContent=TT.r+'배';b.querySelector('[data-tt="-"]').disabled=TT.r===TT.S[0];b.querySelector('[data-tt="+"]').disabled=TT.r===TT.S[TT.S.length-1]})}
+// 녹음된 음성(docs/voice)이 있는 날짜는 녹음으로, 없으면 폰 음성으로 읽는다. 카톡에서도 녹음은 들린다.
+const VO={t:null,a:null,k:'',r:1,L:[]};
+try{const r=+localStorage.getItem('ttrv');if(TT.S.includes(r))VO.r=r}catch(e){}
+function voLoad(){if(VO.t)return;fetch('docs/voice/t.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{VO.t=j;if(RD.data&&!TT.on&&RD.q.trim()===''&&rdBox()&&rdBox().style.display!=='none')voBar()}).catch(()=>{})}
+function voKey(){const x=RD.data&&RD.data[RD.i],k=x?String(x.m).padStart(2,'0')+String(x.d).padStart(2,'0'):'';return VO.t&&VO.t[k]?k:''}
+function voBar(){const v=rdBox(),o=v.querySelector('.ttb');VO.k=voKey();const h=ttBar(VO.k);if(o)o.outerHTML=h;else if(h)v.querySelector('.svb').insertAdjacentHTML('afterend',h);ttUi()}
+function voStop(){if(VO.a){VO.a.onerror=VO.a.onended=VO.a.ontimeupdate=null;VO.a.pause();VO.a.removeAttribute('src');VO.a=null}VO.k='';VO.L=[]}
+function voEls(b){const h=b.querySelectorAll('.in h2'),L=[b.querySelector('.rdd')];let el=h[0];while((el=el.nextElementSibling)&&el.tagName==='P')L.push(el);const q=b.querySelector('.rdq2');if(q)L.push(q,q);L.push(h[1]);el=h[1];while((el=el.nextElementSibling)&&el.tagName==='P')L.push(el);const k=b.querySelector('.rdk');L.push(k,k);return L}
+function voPlay(){const T=VO.t[VO.k];
+  if(!VO.a){const a=VO.a=new Audio('docs/voice/'+VO.k+'.mp3');VO.L=voEls(rdBox());if(VO.L.length!==T.length)VO.L=[];
+    a.onended=()=>ttReset();a.ontimeupdate=()=>{if(!TT.on||!VO.L.length)return;let i=0;while(i+1<T.length&&T[i+1]<=a.currentTime)i++;ttMark(VO.L[i])};
+    a.onerror=()=>voFail()}
+  VO.a.playbackRate=VO.r;TT.on=1;ttUi();const a=VO.a,p=a.play();if(p)p.catch(e=>{if(VO.a===a&&TT.on&&e.name!=='AbortError')voFail()})}
+function voFail(){ttReset();sgToast('소리를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요')}
+function ttBar(vk){return TT.kt&&!vk?'<div class="ttb"><button class="ttp" data-tk="1">🔊 인터넷 창에서 듣기 ›</button></div>':TT.ok||vk?'<div class="ttb"><button class="ttp" data-tt="p">🔊 읽어 주기</button><button class="tts" data-tt="-" aria-label="느리게">−</button><span class="ttv" aria-live="polite"><small>속도</small><span></span></span><button class="tts" data-tt="+" aria-label="빠르게">+</button></div>':''}
+function ttUi(){document.querySelectorAll('.ttb').forEach(b=>{if(!b.querySelector('.ttv'))return;const vo=VO.k&&b.closest('#rd'),R=vo?VO.r:TT.r;b.querySelector('.ttp').textContent=TT.on?'⏸ 멈춤':((vo?VO.a:TT.k>0&&TT.q.length)?'▶ 이어 듣기':'🔊 읽어 주기');b.querySelector('.ttv span').textContent=R+'배';b.querySelector('[data-tt="-"]').disabled=R===TT.S[0];b.querySelector('[data-tt="+"]').disabled=R===TT.S[TT.S.length-1]})}
 function ttMark(el){if(TT.el===el)return;if(TT.el)TT.el.classList.remove('ttn');TT.el=el;if(el){el.classList.add('ttn');el.scrollIntoView({block:'center',behavior:'smooth'})}}
-function ttHalt(){TT.id++;TT.on=0;if(TT.ok)speechSynthesis.cancel()}
-function ttReset(){ttHalt();ttMark(null);TT.q=[];TT.k=0;ttUi()}
+function ttHalt(){TT.id++;TT.on=0;if(VO.a)VO.a.pause();if(TT.ok)speechSynthesis.cancel()}
+function ttReset(){ttHalt();voStop();ttMark(null);TT.q=[];TT.k=0;ttUi()}
 function ttSplit(t){const o=[];(t.replace(/\s+/g,' ').trim().match(/[^.!?。…]+[.!?。…]*["”’)]*|[.!?。…]+/g)||[]).forEach(x=>{x=x.trim();while(x.length>120){let c=x.lastIndexOf(' ',120);if(c<40)c=120;o.push(x.slice(0,c));x=x.slice(c).trim()}if(/[0-9A-Za-z가-힣]/.test(x))o.push(x)});return o}
 function ttLoad(box){TT.box=box;TT.q=[];TT.k=0;box.querySelectorAll('.svx p,.rdd,.in h2,.in p:not(.msg),.rdq2,.rdk').forEach(el=>{const t=el.classList.contains('rdd')?el.firstChild.textContent:el.classList.contains('rdk')?[...el.children].map(c=>c.textContent).join('. '):el.textContent;ttSplit(t).forEach(x=>TT.q.push({x,el}))})}
 function ttSay(){const id=++TT.id;if(TT.k>=TT.q.length){ttReset();return}
@@ -394,7 +408,8 @@ function ttSay(){const id=++TT.id;if(TT.k>=TT.q.length){ttReset();return}
   setTimeout(()=>{if(id===TT.id&&!st&&!speechSynthesis.speaking){ttHalt();ttUi();sgToast('소리가 나지 않아요. 크롬이나 삼성 인터넷으로 열어 주세요')}},5000)}
 function ttPlay(){speechSynthesis.cancel();TT.on=1;ttSay();ttUi()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tt]');if(!b)return;const a=b.dataset.tt;
-  if(a==='p'){if(TT.on){ttHalt();ttUi();return}const box=b.closest('#sv,#rd');if(TT.box!==box||!TT.q.length)ttLoad(box);if(TT.q.length)ttPlay();return}
+  if(a==='p'){if(TT.on){ttHalt();ttUi();return}const box=b.closest('#sv,#rd');if(box.id==='rd'&&VO.k){voPlay();return}if(TT.box!==box||!TT.q.length)ttLoad(box);if(TT.q.length)ttPlay();return}
+  if(VO.k&&b.closest('#rd')){const j=TT.S.indexOf(VO.r)+(a==='+'?1:-1);if(j<0||j>=TT.S.length)return;VO.r=TT.S[j];try{localStorage.setItem('ttrv',VO.r)}catch(_){}if(VO.a)VO.a.playbackRate=VO.r;ttUi();return}
   const i=TT.S.indexOf(TT.r)+(a==='+'?1:-1);if(i<0||i>=TT.S.length)return;TT.r=TT.S[i];try{localStorage.setItem('ttr',TT.r)}catch(_){}if(TT.on)ttPlay();else ttUi()});
 window.addEventListener('pagehide',()=>{if(TT.on)ttHalt()});
 // 카톡 안에서는 음성이 안 되므로 같은 글을 바깥 브라우저로 연다
@@ -607,7 +622,7 @@ function openRd(){
   let v=rdBox();if(!v){v=document.createElement('div');v.id='rd';document.body.appendChild(v)}
   v.style.display='flex';document.body.style.overflow='hidden';
   v.innerHTML='<div class="svb"><button data-r="x" class="bk">‹ 뒤로</button><b>오늘 하루를 위하여</b><span><button data-r="z-">작게</button><button data-r="z+">크게</button></span></div>'+ttBar()+'<div class="rds"><div class="in"><p class="msg">불러오는 중…</p></div></div>';
-  v.style.setProperty('--rz',RD.z);
+  v.style.setProperty('--rz',RD.z);voLoad();
   const go=()=>{RD.q='';RD.i=rdToday();if(TTW.rd){const k=RD.data.findIndex(x=>x.m+'-'+x.d===TTW.rd);if(k>=0)RD.i=k;TTW.rd=''}rdRender(true)};
   if(RD.data){go();return}
   fetch('daily.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{RD.data=j;RD.fx=j.map(x=>rdFlat(x).replace(/\s+/g,''));go()}).catch(()=>{v.querySelector('.in').innerHTML='<p class="msg">글을 불러오지 못했어요.<br>인터넷 연결을 확인하고 다시 열어 주세요.</p>'});
@@ -638,7 +653,7 @@ function rdResHtml(){
 function rdRender(top){
   const v=rdBox();if(!v||!RD.data)return;
   const searching=RD.q.trim()!=='';
-  const x=RD.data[RD.i];ttReset();const tb=v.querySelector('.ttb');if(tb)tb.style.display=searching?'none':'';
+  const x=RD.data[RD.i];ttReset();voBar();const tb=v.querySelector('.ttb');if(tb)tb.style.display=searching?'none':'';
   v.querySelector('.rds').innerHTML='<div class="in"><input id="rdq" class="rdsr" type="search" placeholder="낱말이나 날짜로 찾기 (예: 감사, 11월 5일)" value="'+esc(RD.q)+'" autocomplete="off">'+(searching?rdResHtml():rdDayHtml())+'</div>';
   const old=v.querySelector('.svf');if(old)old.remove();
   if(!searching){const f=document.createElement('div');f.className='svf';f.innerHTML='<button data-r="prev">‹ 어제</button><span class="svn">'+x.m+'월 '+x.d+'일</span><button data-r="next">내일 ›</button>';v.appendChild(f)}
@@ -657,7 +672,7 @@ document.addEventListener('click',e=>{const v=rdBox();if(!v||!v.contains(e.targe
 document.addEventListener('change',e=>{if(!RD.data)return;const t=e.target;
   if(t.id==='rdm'||t.id==='rdday'){let mo=+$('#rdm').value,d=+$('#rdday').value;d=Math.min(d,RDDIM[mo-1]);const k=RD.data.findIndex(x=>x.m===mo&&x.d===d);if(k>=0){RD.i=k;RD.q='';rdRender(true)}}});
 document.addEventListener('input',e=>{if(e.target.id!=='rdq'||!RD.data)return;
-  const was=RD.q.trim()!=='';RD.q=e.target.value;const now=RD.q.trim()!=='';if(was!==now){ttReset();const tb=rdBox().querySelector('.ttb');if(tb)tb.style.display=now?'none':''}
+  const was=RD.q.trim()!=='';RD.q=e.target.value;const now=RD.q.trim()!=='';if(was!==now){ttReset();voBar();const tb=rdBox().querySelector('.ttb');if(tb)tb.style.display=now?'none':''}
   const sc=rdBox().querySelector('.rds'),inn=sc.querySelector('.in'),box=inn.querySelector('.rdsr');
   while(box.nextSibling)box.nextSibling.remove();
   box.insertAdjacentHTML('afterend',now?rdResHtml():rdDayHtml());
