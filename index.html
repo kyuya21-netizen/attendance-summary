@@ -293,7 +293,7 @@ function nextFeastHtml(){
   if(!out.length||CELEM===m+1)return '';out.sort((a,b)=>kdKey(a.k)-kdKey(b.k)||a.d-b.d||(a.n<b.n?-1:1));
   return '<div class="cele nx"><div class="ct">📅 '+(m+1)+'월 잔치 예정자</div><ul>'+out.map(x=>'<li'+(x.cx||x.pp?' class="cxl"':'')+'><span class="em">'+(x.k==='100일'?'🎉':'🎂')+'</span><b>'+esc(x.n)+'</b><span class="kd">'+x.k+'</span><i>'+(x.cx?'<small class="cxn">'+cxTag(x.n,x.k,y+'.'+String(m+1).padStart(2,'0'))+'</small> ':x.pp?'<small class="cxn pn">연기됨</small> ':x.cr?'<small class="cxn pn">연기</small> ':'')+'단도박 시작일 '+esc(x.lg)+'</i></li>').join('')+'</ul></div>'}
 // 전국 행사(단도박모임 연중행사일정): [시작일,일수,이름]
-const NEV=[['2027-01-17',1,'제160차 전국봉사자모임','신년회 & 워크샵'],['2027-03-14',1,'제161차 전국봉사자모임'],['2027-04-17',2,'제70차 전국봄연수'],['2027-05-16',1,'제162차 전국봉사자모임'],['2027-05-30',1,'전국야유회'],['2027-07-18',1,'제163차 전국봉사자모임'],['2027-09-19',1,'제164차 전국봉사자모임'],['2027-10-16',2,'제71차 전국가을연수'],['2027-11-21',1,'제165차 전국봉사자모임']];
+const NEV=[['2027-01-17',1,'제160차 전국봉사자모임','신년회 & 워크샵 · 10:30<br>한국도박문제예방치유원 중앙센터 교육실'],['2027-03-14',1,'제161차 전국봉사자모임'],['2027-04-17',2,'제70차 전국봄연수'],['2027-05-16',1,'제162차 전국봉사자모임'],['2027-05-30',1,'전국야유회'],['2027-07-18',1,'제163차 전국봉사자모임'],['2027-09-19',1,'제164차 전국봉사자모임'],['2027-10-16',2,'제71차 전국가을연수'],['2027-11-21',1,'제165차 전국봉사자모임']];
 function calInner(){
   const t=new Date(),t0=new Date(t.getFullYear(),t.getMonth(),t.getDate()),base=new Date(t0.getFullYear(),t0.getMonth()+CM,1),y=base.getFullYear(),m=base.getMonth();
   const dim=new Date(y,m+1,0).getDate(),lead=base.getDay(),ty={},ths=[];
