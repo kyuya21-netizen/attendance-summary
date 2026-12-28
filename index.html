@@ -565,11 +565,13 @@ const BK={b:(history.state&&history.state.d)||0,h:0,sk:0};
 function bkDepth(){if(shown('#bye'))return 0;const v=$('#hd');return 1+(v&&v.classList.contains('on')?(v.classList.contains('run')?2:1):0)+(shown('#sv')?1:0)+(shown('#rd')?1:0)+(CUR==='자료실'&&LOCV?1:0)+(CUR!==TABS[0]?1:0)}
 function bkClose(){const v=$('#hd');if(v&&v.classList.contains('on'))v.querySelector('[data-hd="x"]').click();else if(shown('#sv'))$('#sv [data-z="x"]').click();else if(shown('#rd'))$('#rd [data-r="x"]').click();else if(CUR==='자료실'&&LOCV){LOCV=0;render();scrollTo(0,0)}else if(CUR!==TABS[0]){CUR=TABS[0];render();scrollTo(0,0)}else bkBye()}
 function bkBye(){let v=$('#bye');if(!v){v=document.createElement('div');v.id='bye';v.setAttribute('role','alertdialog');v.setAttribute('aria-modal','true');v.setAttribute('aria-label','종료 확인');v.innerHTML='<div><b>종료하시겠습니까?</b><p>종료하려면 폰의 <u>뒤로가기</u>를<br>한 번 더 눌러 주세요.</p><button type="button">계속 보기</button></div>';document.body.appendChild(v);v.addEventListener('click',()=>{v.style.display='none'})}v.style.display='flex'}
-function bkSync(){if(BK.sk){setTimeout(bkSync,40);return}const d=bkDepth();if(d>BK.h)while(BK.h<d)history.pushState({d:BK.b+(++BK.h)},'');else if(d<BK.h){const n=d-BK.h;BK.h=d;BK.sk=1;setTimeout(()=>{BK.sk=0},400);history.go(n)}}
+// 안드로이드 뒤로가기를 직접 받는다(CloseWatcher 지원 브라우저). 없으면 방문 기록 방식만 쓴다
+function bkWatch(){if(!window.CloseWatcher||BK.w||shown('#bye'))return;try{const w=BK.w=new CloseWatcher();w.onclose=()=>{BK.w=null;if(BK.h>0)history.back();else bkBye()}}catch(e){BK.w=null}}
+function bkSync(){bkWatch();if(BK.sk){setTimeout(bkSync,40);return}const d=bkDepth();if(d>BK.h)while(BK.h<d)history.pushState({d:BK.b+(++BK.h)},'');else if(d<BK.h){const n=d-BK.h;BK.h=d;BK.sk=1;setTimeout(()=>{BK.sk=0},400);history.go(n)}}
 document.addEventListener('click',()=>setTimeout(bkSync,0));
 // 화면을 넘기기만 해도(누르지 않아도) 뒤로가기 확인 창이 준비되게
 setTimeout(bkSync,300);document.addEventListener('touchend',()=>setTimeout(bkSync,350),{passive:true});
-window.addEventListener('popstate',e=>{if(BK.sk){BK.sk=0;return}const d=(e.state&&e.state.d)||0;if(d<BK.b)BK.b=d;BK.h=Math.min(BK.h,d-BK.b);for(let i=0;i<6&&bkDepth()>BK.h;i++)bkClose()});
+window.addEventListener('popstate',e=>{if(BK.sk){BK.sk=0;return}const d=(e.state&&e.state.d)||0;if(d<BK.b)BK.b=d;BK.h=Math.min(BK.h,d-BK.b);for(let i=0;i<6&&bkDepth()>BK.h;i++)bkClose();bkWatch()});
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){CUR=b.dataset.t;render();scrollTo(0,0)}});
 $('#view').addEventListener('click',e=>{const g=e.target.closest('[data-gotab]');if(g){CUR=g.dataset.gotab;if(g.dataset.goyv)YV=g.dataset.goyv;render();scrollTo(0,0)}});
 $('#view').addEventListener('click',e=>{const b=e.target.closest('button.fxb');if(!b)return;const tr=b.closest('tr'),nx=tr.nextElementSibling;if(nx&&nx.classList.contains('lg')){nx.remove();return}
