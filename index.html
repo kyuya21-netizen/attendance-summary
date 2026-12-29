@@ -488,18 +488,16 @@ const QUOTES=["오늘 아침 눈을 뜬 것부터가 좋은 시작이에요.", "
 let MEE=false;
 const meGet=()=>{try{return localStorage.getItem('me')||''}catch(e){return window.ME_||''}};
 function meSet(n){window.ME_=n;try{n?localStorage.setItem('me',n):localStorage.removeItem('me')}catch(e){}}
-function meAll(){const o={main:[],hm:[],ta:[]},seen=new Set();let k='main';for(const r of (DATA['주모임 명단']||[]).slice(3)){const c=r.map(x=>(x||'').trim());if(/^주모임 휴면/.test(c[0])){k='hm';continue}if(/^타모임 명단/.test(c[0])){k='ta';continue}if(/^잔치 (취소|연기)/.test(c[0]))break;const m=/^(\d{4})\.(\d{1,2})\.(\d{1,2})$/.exec(c[2]||'');if(c[0]&&m&&!seen.has(c[0])){seen.add(c[0]);o[k].push({n:c[0],k,s:c[2],d:new Date(+m[1],+m[2]-1,+m[3])})}}return o}
+function meAll(){const o=[],seen=new Set();for(const r of mainRos()){const c=r.map(x=>(x||'').trim()),m=/^(\d{4})\.(\d{1,2})\.(\d{1,2})$/.exec(c[2]||'');if(c[0]&&m&&!seen.has(c[0])){seen.add(c[0]);o.push({n:c[0],s:c[2],d:new Date(+m[1],+m[2]-1,+m[3])})}}return o}
 function meNext(p,t0){const wd=d=>d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate()+' ('+'일월화수목금토'[d.getDay()]+')';
-  if(p.k==='main'){for(let i=0;i<26;i++){const b=new Date(t0.getFullYear(),t0.getMonth()+i,1),y=b.getFullYear(),m=b.getMonth(),fd=SF&&SF.y===y&&SF.m===m?new Date(y,m,SF.d):thu3(y,m);if(fd<t0)continue;const x=feastList(y,m).filter(x=>x.n===p.n&&!x.cx&&!x.pp)[0];if(x)return{t:x.k+' 잔치',d:fd,w:wd(fd)}}return null}
-  const h=new Date(p.d.getFullYear(),p.d.getMonth(),p.d.getDate()+99);if(h>=t0)return{t:'100일',d:h,w:wd(h)};
-  for(let y=Math.max(t0.getFullYear(),p.d.getFullYear()+1);;y++){const a=new Date(y,p.d.getMonth(),p.d.getDate());if(a>=t0)return{t:(y-p.d.getFullYear())+'주년',d:a,w:wd(a)}}}
-function meHtml(){const A=meAll(),all=[...A.main,...A.hm,...A.ta];if(!all.length)return '';
-  const n=meGet(),p=all.find(x=>x.n===n),grp=(l,a)=>a.length?'<optgroup label="'+l+'">'+a.map(x=>'<option'+(x.n===n?' selected':'')+'>'+esc(x.n)+'</option>').join('')+'</optgroup>':'';
-  const sel='<select class="mes" aria-label="내 이름 고르기"><option value="">내 이름 고르기</option>'+grp('주모임',A.main)+grp('주모임 휴면',A.hm)+grp('타모임',A.ta)+'</select><p class="men">고른 이름은 이 폰에만 저장돼요. 다른 분께는 보이지 않아요.</p>';
+  for(let i=0;i<26;i++){const b=new Date(t0.getFullYear(),t0.getMonth()+i,1),y=b.getFullYear(),m=b.getMonth(),fd=SF&&SF.y===y&&SF.m===m?new Date(y,m,SF.d):thu3(y,m);if(fd<t0)continue;const x=feastList(y,m).filter(x=>x.n===p.n&&!x.cx&&!x.pp)[0];if(x)return{t:x.k+' 잔치',d:fd,w:wd(fd)}}return null}
+function meHtml(){const all=meAll();if(!all.length)return '';
+  const n=meGet(),p=all.find(x=>x.n===n);
+  const sel='<select class="mes" aria-label="내 이름 고르기"><option value="">내 이름 고르기</option>'+all.map(x=>'<option'+(x.n===n?' selected':'')+'>'+esc(x.n)+'</option>').join('')+'</select><p class="men">고른 이름은 이 폰에만 저장돼요. 다른 분께는 보이지 않아요.</p>';
   if(!p)return '<div class="me"><small>내 단도박 날짜</small><p class="met">이름을 골라 두면 오늘이 며칠째인지 알려 드려요</p>'+sel+'</div>';
   const t=new Date(),t0=new Date(t.getFullYear(),t.getMonth(),t.getDate()),dd=Math.round((t0-p.d)/864e5)+1,x=meNext(p,t0),left=x?Math.round((x.d-t0)/864e5):0,lg=lgTag(p.s).replace(/<[^>]+>/g,'');
   return '<div class="me"><button type="button" class="mex" data-me="'+(MEE?'c':'e')+'">'+(MEE?'닫기':'바꾸기')+'</button><small>내 단도박 날짜</small><p class="met"><b>'+esc(p.n)+'</b> 선생님, 오늘로</p><p class="med"><b>'+dd.toLocaleString('ko-KR')+'</b>일째'+(dd>100?'<span>'+lg+'</span>':'')+'</p><p class="mef">시작한 날 '+esc(p.s)+'</p>'
-    +(x?'<div class="mew">'+(left?'<span>다음 '+x.t+'<br><em>'+x.w+'</em></span><b>'+left+'일 남음</b>':'<span><strong>🎉 오늘은 '+x.t+(p.k==='main'?' 날':'')+'이에요</strong><br>진심으로 축하드려요</span>')+'</div>':'')
+    +(x?'<div class="mew">'+(left?'<span>다음 '+x.t+'<br><em>'+x.w+'</em></span><b>'+left+'일 남음</b>':'<span><strong>🎉 오늘은 '+x.t+' 날'+'이에요</strong><br>진심으로 축하드려요</span>')+'</div>':'')
     +(MEE?'<div class="mee">'+sel+'<button type="button" class="mec" data-me="d">이름 지우기</button></div>':'')+'</div>'}
 document.addEventListener('change',e=>{if(!e.target.matches('.mes')||!e.target.value)return;meSet(e.target.value);MEE=false;render()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-me]');if(!b)return;const a=b.dataset.me;if(a==='d'){meSet('');MEE=false}else MEE=a==='e';render()});
